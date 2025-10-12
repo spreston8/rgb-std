@@ -44,7 +44,7 @@ use strict_types::StrictVal;
 use crate::{
     parse_consignment, Articles, Consensus, Consignment, ConsumeError, Contract, ContractRef,
     ContractState, CreateParams, Identity, ImmutableState, Issuer, Operation, OwnedState, Pile,
-    SigBlob, StateName, Stockpile, WitnessStatus,
+    SigBlob, StateName, Stockpile, Witness, WitnessStatus,
 };
 
 pub const CONSIGN_VERSION: u16 = 0;
@@ -265,6 +265,46 @@ where
 
     pub fn contract_articles(&self, contract_id: ContractId) -> Articles {
         self.with_contract(contract_id, |contract| contract.articles().clone(), None)
+    }
+
+    /// Get all witnesses for a contract.
+    ///
+    /// Witnesses represent Bitcoin transactions that anchor RGB state transitions.
+    /// Returns empty iterator if contract not found.
+    pub fn contract_witnesses(
+        &self,
+        contract_id: ContractId,
+    ) -> impl Iterator<Item = Witness<<Sp::Pile as Pile>::Seal>> + '_ {
+        self.with_contract(
+            contract_id,
+            |contract| contract.witnesses().collect::<Vec<_>>(),
+            Some(vec![]),
+        )
+        .into_iter()
+    }
+
+    /// Get all witness IDs for a contract.
+    ///
+    /// For Bitcoin-based RGB (TxoSeal), witness IDs are Bitcoin transaction IDs.
+    /// Returns empty iterator if contract not found.
+    pub fn contract_witness_ids(
+        &self,
+        contract_id: ContractId,
+    ) -> impl Iterator<Item = <<Sp::Pile as Pile>::Seal as RgbSeal>::WitnessId> + '_ {
+        self.with_contract(
+            contract_id,
+            |contract| contract.witness_ids().collect::<Vec<_>>(),
+            Some(vec![]),
+        )
+        .into_iter()
+    }
+
+    /// Get the number of witnesses for a contract.
+    ///
+    /// Useful for distinguishing genesis (0 witnesses) from transfer consignments.
+    /// Returns 0 if contract not found.
+    pub fn contract_witness_count(&self, contract_id: ContractId) -> usize {
+        self.with_contract(contract_id, |contract| contract.witness_ids().count(), Some(0))
     }
 
     pub fn find_contract_id(&self, r: impl Into<ContractRef>) -> Option<ContractId> {
