@@ -451,6 +451,17 @@ impl<S: Stock, P: Pile> Contract<S, P> {
         self.pile.ops_by_witness_id(wid)
     }
 
+    /// Get seal definitions for a specific operation.
+    ///
+    /// Returns the seal definitions stored in the pile for the given operation.
+    pub fn operation_seals(
+        &self,
+        opid: Opid,
+        up_to: u16,
+    ) -> SmallOrdMap<u16, <P::Seal as RgbSeal>::Definition> {
+        self.pile.seals(opid, up_to)
+    }
+
     pub fn op_seals(&self, opid: Opid, up_to: u16) -> OpRels<P::Seal> {
         self.pile.op_relations(opid, up_to)
     }

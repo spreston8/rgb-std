@@ -307,6 +307,26 @@ where
         self.with_contract(contract_id, |contract| contract.witness_ids().count(), Some(0))
     }
 
+    /// Get seal definitions for a specific operation.
+    ///
+    /// This retrieves the seal definitions that were created for the given operation,
+    /// which are stored in the contract's pile. These seals need to be registered in
+    /// the wallet descriptor for proper tracking.
+    ///
+    /// Returns empty map if contract or operation not found.
+    pub fn operation_seals(
+        &self,
+        contract_id: ContractId,
+        opid: Opid,
+        up_to: u16,
+    ) -> SmallOrdMap<u16, <<Sp::Pile as Pile>::Seal as RgbSeal>::Definition> {
+        self.with_contract(
+            contract_id,
+            |contract| contract.operation_seals(opid, up_to),
+            Some(SmallOrdMap::new()),
+        )
+    }
+
     pub fn find_contract_id(&self, r: impl Into<ContractRef>) -> Option<ContractId> {
         match r.into() {
             ContractRef::Id(id) if self.has_contract(id) => Some(id),
